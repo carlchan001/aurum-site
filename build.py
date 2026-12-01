@@ -47,6 +47,30 @@ def img(name, alt, cls="", eager=False, sizes=None, w=None, h=None):
     return f'<img src="/assets/img/{name}.webp" alt="{e(alt)}"{dims}{c} {loading}>'
 
 
+# Inline SVG icons (WhatsApp and LinkedIn marks from Simple Icons, CC0). currentColor = themeable.
+ICONS = {
+    "whatsapp": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 7c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41z"/></svg>',
+    "linkedin": '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>',
+    "email": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg>',
+    "phone": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+}
+
+
+def contact_links(t):
+    """(key, href, label, visible text) for every contact channel, in display order."""
+    c = t["cta"]
+    return [
+        ("whatsapp", wa_link(t["home"]["wa_text"]), "WhatsApp", C.PHONE_DISPLAY),
+        ("phone", f"tel:{C.PHONE_E164}", c["call"], C.PHONE_DISPLAY),
+        ("email", f"mailto:{C.EMAIL}", c["email"], C.EMAIL),
+        ("linkedin", C.LINKEDIN, "LinkedIn", C.FOUNDER),
+    ]
+
+
+def ext(href):
+    return ' target="_blank" rel="me noopener"' if href.startswith("http") else ""
+
+
 # ---------- shared chrome ----------
 
 def head(t, lang, page, ld=None):
@@ -114,6 +138,10 @@ def footer(t, lang):
         if C.IA_BROKER_COMPANY:
             licence += f' · {f["broker"]} {e(C.IA_BROKER_COMPANY)}'
         licence += "</p>"
+    icon_row = "".join(
+        f'<a class="icon-btn" href="{href}" aria-label="{e(label)}" title="{e(label)}"{ext(href)}>{ICONS[k]}</a>'
+        for k, href, label, _ in contact_links(t)
+    )
     return f"""
 </main>
 <footer class="site-footer">
@@ -124,9 +152,7 @@ def footer(t, lang):
       {licence}
     </div>
     <div class="footer-contact">
-      <p><a href="tel:{C.PHONE_E164}">{C.PHONE_DISPLAY}</a><br>
-      <a href="https://wa.me/{C.WHATSAPP}">WhatsApp</a><br>
-      <a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>
+      <div class="icon-row">{icon_row}</div>
     </div>
   </div>
   <div class="wrap legal">
@@ -143,8 +169,8 @@ def cta_buttons(t, wa_text, light=False):
     c = t["cta"]
     cls = "btn btn-light" if light else "btn"
     return f"""<div class="cta-row">
-  <a class="{cls}" href="{wa_link(wa_text)}" data-track="whatsapp">{c['whatsapp']}</a>
-  <a class="btn-ghost{' on-dark' if light else ''}" href="tel:{C.PHONE_E164}">{c['call']} {C.PHONE_DISPLAY}</a>
+  <a class="{cls} with-icon" href="{wa_link(wa_text)}" data-track="whatsapp">{ICONS['whatsapp']}{c['whatsapp']}</a>
+  <a class="btn-ghost with-icon{' on-dark' if light else ''}" href="tel:{C.PHONE_E164}">{ICONS['phone']}{c['call']} {C.PHONE_DISPLAY}</a>
 </div>"""
 
 
@@ -186,6 +212,7 @@ def org_ld(lang):
         "areaServed": {"@type": "Place", "name": "Hong Kong"},
         "knowsLanguage": ["en", "zh-HK"],
         "founder": {"@id": C.SITE_URL + "/#carl"},
+        "sameAs": [C.LINKEDIN],
     }
 
 
@@ -200,6 +227,7 @@ def person_ld(lang):
         "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Oxford"},
         "image": C.SITE_URL + "/assets/img/carl-portrait.webp",
         "url": url(lang, "founder"),
+        "sameAs": [C.LINKEDIN],
     }
 
 
@@ -341,17 +369,18 @@ def page_founder(t, lang):
 
 def page_contact(t, lang):
     c = t["contact"]
-    cta = t["cta"]
+    items = "".join(
+        f'\n        <li><a href="{href}"{ext(href)}><span class="icon-btn" aria-hidden="true">{ICONS[k]}</span>'
+        f'<span><strong>{e(label)}</strong><br>{e(text)}</span></a></li>'
+        for k, href, label, text in contact_links(t)
+    )
     return f"""
 <section class="band cream page-top">
   <div class="wrap split">
     <div>
       <h1>{e(c['h1'])}</h1>
       <p class="sub">{e(c['sub'])}</p>
-      <ul class="contact-list">
-        <li><span>WhatsApp</span><a href="{wa_link(t['home']['wa_text'])}">{C.PHONE_DISPLAY}</a></li>
-        <li><span>{cta['call']}</span><a href="tel:{C.PHONE_E164}">{C.PHONE_DISPLAY}</a></li>
-        <li><span>{cta['email']}</span><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></li>
+      <ul class="contact-list">{items}
       </ul>
     </div>
     <div class="form-card">
@@ -392,6 +421,15 @@ def sitemap():
             + "\n".join(rows) + "\n</urlset>\n")
 
 
+def redirect_page(target):
+    """Static stand-in for a 301: GitHub Pages can't send server redirects."""
+    to = BASE + target
+    return (f'<!doctype html><html><head><meta charset="utf-8"><title>Moved</title>'
+            f'<link rel="canonical" href="{C.SITE_URL}{target}"><meta name="robots" content="noindex">'
+            f'<meta http-equiv="refresh" content="0; url={to}"></head>'
+            f'<body><a href="{to}">{C.SITE_URL}{target}</a></body></html>')
+
+
 def rebase(doc):
     """Prefix root-relative links with BASE so the preview works from a subfolder."""
     if not BASE:
@@ -418,6 +456,12 @@ def build():
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {C.SITE_URL}/sitemap.xml\n", encoding="utf-8")
     (OUT / "CNAME").write_text(urlparse(C.SITE_URL).hostname + "\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    (OUT / f"{C.INDEXNOW_KEY}.txt").write_text(C.INDEXNOW_KEY, encoding="utf-8")
+    for old, new in C.REDIRECTS.items():
+        # /old is served from old.html, /old/ from old/index.html; write both.
+        for dest in (OUT / f"{old}.html", OUT / old / "index.html"):
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(redirect_page(new), encoding="utf-8")
     print(f"Built {len(LANGS) * len(PAGES)} pages into {OUT}")
 
 
