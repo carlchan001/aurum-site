@@ -92,20 +92,13 @@ nav a:hover, nav a[aria-current] { border-color: var(--cream); }
   .hero::after { background: linear-gradient(0deg, rgba(20, 22, 18, .7) 0%, rgba(20, 22, 18, .3) 60%, rgba(20, 22, 18, .1) 100%); }
 }
 
-/* principles accordion + belief */
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 8vw, 120px); align-items: start; }
-@media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
-.two-col > div:first-child { max-width: 420px; margin: 0 auto; width: 100%; }
-.two-col .small-h { text-align: center; margin-bottom: 1.6em; }
-.accordion { border-top: 1px solid var(--sage); }
-.accordion details { border-bottom: 1px solid var(--ink); }
-.accordion summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font-family: var(--serif); font-size: .95rem; }
-.accordion summary::-webkit-details-marker { display: none; }
-.accordion summary img { width: 28px; height: auto; margin-right: 16px; }
-.accordion summary::after { margin-left: auto; content: "+"; font-family: var(--sans); font-size: 1.4rem; font-weight: 300; line-height: 1; }
-.accordion details[open] summary::after { content: "−"; }
-.accordion details p { margin: 0 0 22px; font-size: .95rem; }
-.belief { color: var(--sage); font-size: 1.05rem; padding-top: 8px; }
+/* principles: three columns on desktop, stacked on mobile; belief text below */
+.principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 5vw, 64px); margin-top: 2.4em; }
+.principle img { width: 40px; height: auto; margin-bottom: 16px; }
+.principle h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .5em; }
+.principle p { font-size: .95rem; margin: 0; }
+@media (max-width: 800px) { .principles { grid-template-columns: 1fr; gap: 32px; } }
+.belief { color: var(--sage); font-size: 1.05rem; max-width: 720px; margin: clamp(48px, 6vw, 72px) auto 0; padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--sage); text-align: center; }
 
 /* services carousel */
 .carousel { position: relative; margin-top: 2.4em; }

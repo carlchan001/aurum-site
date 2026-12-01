@@ -236,7 +236,7 @@ def person_ld(lang):
 def page_home(t, lang):
     h = t["home"]
     principles = "".join(
-        f'<details><summary><img src="/assets/img/{icon}.png" alt="" width="28" height="26">{e(name)}</summary><p>{e(txt)}</p></details>'
+        f'<div class="principle"><img src="/assets/img/{icon}.png" alt="" width="40" height="37" loading="lazy"><h3>{e(name)}</h3><p>{e(txt)}</p></div>'
         for icon, name, txt in h["principles"]
     )
     slides = ""
@@ -261,11 +261,9 @@ def page_home(t, lang):
 </section>
 
 <section class="band sage-light">
-  <div class="wrap two-col">
-    <div>
-      <h2 class="small-h">{e(h['principles_h'])}</h2>
-      <div class="accordion">{principles}</div>
-    </div>
+  <div class="wrap">
+    <h2 class="small-h center">{e(h['principles_h'])}</h2>
+    <div class="principles">{principles}</div>
     <div class="belief">
       <p>{e(h['belief_lead'])}</p>
       <p class="strong">{e(h['belief'])}</p>
