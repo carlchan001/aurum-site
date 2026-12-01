@@ -96,9 +96,9 @@ def header(t, lang, page):
         for pg in ("home", "founder", "contact")
     )
     return f"""
-<header class="site-header">
+<header class="site-header{' over-hero' if page == 'home' else ''}">
   <div class="wrap bar">
-    <a class="logo" href="{path(lang, 'home')}"><img src="/assets/img/logo-gold.png" alt="{e(C.BRAND)}" width="142" height="25"></a>
+    <a class="logo" href="{path(lang, 'home')}"><img src="/assets/img/logo-gold.png" alt="{e(C.BRAND)}" width="186" height="33"></a>
     <button class="menu-btn" aria-expanded="false" aria-controls="nav">{n['menu']}</button>
     <nav id="nav">{links}<a class="lang-switch" href="{path(other, page)}" hreflang="{LANGS[other]['html_lang']}" lang="{LANGS[other]['html_lang']}">{n['switch']}</a></nav>
   </div>
@@ -119,15 +119,14 @@ def footer(t, lang):
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div>
-      <img src="/assets/img/logo-gold.png" alt="{e(C.BRAND)}" width="142" height="25" loading="lazy">
-      <p>{e(f['tagline'])}</p>
-    </div>
-    <div>
       <p class="name">{e(C.BRAND_FULL)}</p>
+      <p>{e(f['tagline'])}</p>
+      {licence}
+    </div>
+    <div class="footer-contact">
       <p><a href="tel:{C.PHONE_E164}">{C.PHONE_DISPLAY}</a><br>
       <a href="https://wa.me/{C.WHATSAPP}">WhatsApp</a><br>
       <a href="mailto:{C.EMAIL}">{C.EMAIL}</a></p>
-      {licence}
     </div>
   </div>
   <div class="wrap legal">
@@ -164,7 +163,7 @@ def form(t, lang, kind, submit, wa_text):
   {subject}{msg}
   <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
   <p class="consent">{f['consent']} <a href="{path(lang, 'privacy')}">{f['consent_link']}</a>{'.' if lang == 'en' else '。'}</p>
-  <button class="btn" type="submit">{submit}</button>
+  <button class="btn btn-light" type="submit">{submit}</button>
   <p class="form-status" role="status" aria-live="polite"></p>
 </form>"""
 
@@ -209,18 +208,16 @@ def person_ld(lang):
 def page_home(t, lang):
     h = t["home"]
     principles = "".join(
-        f'<div class="principle"><img src="/assets/img/{icon}.png" alt="" width="40" height="37" loading="lazy"><h3>{e(name)}</h3><p>{e(txt)}</p></div>'
+        f'<details><summary><img src="/assets/img/{icon}.png" alt="" width="28" height="26">{e(name)}</summary><p>{e(txt)}</p></details>'
         for icon, name, txt in h["principles"]
     )
-    services = ""
-    for i, ((title, paras), (im, alt)) in enumerate(zip(h["services"], SERVICES_IMG)):
+    slides = ""
+    for (title, paras), (im, alt) in zip(h["services"], SERVICES_IMG):
         body = "".join(f"<p>{e(p)}</p>" for p in paras)
-        services += f"""<article class="service{' flip' if i % 2 else ''}">
-  <div class="service-img">{img(im, alt, w=720, h=900)}</div>
-  <div class="service-txt"><h3>{e(title)}</h3>{body}</div>
-</article>"""
+        slides += f"""<li class="slide">{img(im, alt, w=720, h=900)}<h3>{e(title)}</h3>{body}</li>"""
     returns = "".join(f'<div class="card"><h3>{e(a)}</h3><p>{e(b)}</p></div>' for a, b in h["returns"])
     founder_body = "".join(f"<p>{e(p)}</p>" for p in h["founder_body"])
+    prev, nxt = ("Previous", "Next") if lang == "en" else ("上一項", "下一項")
     return f"""
 <section class="hero">
   <picture>
@@ -236,36 +233,37 @@ def page_home(t, lang):
 </section>
 
 <section class="band sage-light">
-  <div class="wrap">
-    <h2 class="center">{e(h['principles_h'])}</h2>
-    <div class="principles">{principles}</div>
+  <div class="wrap two-col">
+    <div>
+      <h2 class="small-h">{e(h['principles_h'])}</h2>
+      <div class="accordion">{principles}</div>
+    </div>
+    <div class="belief">
+      <p>{e(h['belief_lead'])}</p>
+      <p class="strong">{e(h['belief'])}</p>
+      <p>{e(h['belief_body'])}</p>
+      <p>{e(h['belief_close'])}</p>
+    </div>
   </div>
 </section>
 
-<section class="band sage belief">
-  <div class="wrap narrow center">
-    <p class="lead">{e(h['belief_lead'])}</p>
-    <h2>{e(h['belief'])}</h2>
-    <p>{e(h['belief_body'])}</p>
-    <p class="strong">{e(h['belief_close'])}</p>
-  </div>
-</section>
-
-<section class="band cream">
+<section class="band sage">
   <div class="wrap">
-    <h2 class="center section-h">{e(h['services_h'])}</h2>
-    {services}
+    <h2 class="center small-h">{e(h['services_h'])}</h2>
+    <div class="carousel">
+      <button class="nav-btn prev" type="button" aria-label="{prev}">←</button>
+      <ul class="track" tabindex="0">{slides}</ul>
+      <button class="nav-btn next" type="button" aria-label="{nxt}">→</button>
+    </div>
   </div>
 </section>
 
 <section class="band sage-light">
-  <div class="wrap">
-    <div class="narrow">
-      <p class="kicker">{e(h['returns_kicker'])}</p>
-      <h2>{e(h['returns_h'])}</h2>
-      <p>{e(h['returns_body'])}</p>
-      <p class="strong">{e(h['returns_lead'])}</p>
-    </div>
+  <div class="wrap center">
+    <p class="kicker">{e(h['returns_kicker'])}</p>
+    <h2>{e(h['returns_h'])}</h2>
+    <p class="wide">{e(h['returns_body'])}</p>
+    <p>{e(h['returns_lead'])}</p>
     <div class="cards">{returns}</div>
   </div>
 </section>
@@ -396,7 +394,10 @@ def sitemap():
 
 def rebase(doc):
     """Prefix root-relative links with BASE so the preview works from a subfolder."""
-    return re.sub(r'((?:href|src|srcset)=")/(?!/)', rf"\1{BASE}/", doc) if BASE else doc
+    if not BASE:
+        return doc
+    doc = doc.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)  # preview only
+    return re.sub(r'((?:href|src|srcset)=")/(?!/)', rf"\1{BASE}/", doc)
 
 
 def build():

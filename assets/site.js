@@ -46,3 +46,20 @@ document.querySelectorAll('.lead-form').forEach(function (form) {
       .finally(function () { btn.disabled = false; });
   });
 });
+
+// Services carousel arrows
+document.querySelectorAll('.carousel').forEach(function (c) {
+  var track = c.querySelector('.track');
+  var prev = c.querySelector('.prev');
+  var next = c.querySelector('.next');
+  function step() { var s = track.querySelector('.slide'); return s ? s.offsetWidth + parseFloat(getComputedStyle(track).columnGap || 0) : 300; }
+  function update() {
+    prev.disabled = track.scrollLeft < 5;
+    next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 5;
+  }
+  prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+  next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+});
