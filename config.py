@@ -4,7 +4,7 @@ BRAND = "AURUM"                              # short brand, used in copy via {B}
 BRAND_FULL = "AURUM Consulting Solutions"    # legal / footer name
 BRAND_TITLE = "AURUM Consulting"             # used in <title> tags
 
-SITE_URL = "https://www.aurum-consulting.solutions"  # no trailing slash
+SITE_URL = "https://aurum-consulting.solutions"  # no trailing slash
 
 FOUNDER = "Carl Chan"
 PHONE_DISPLAY = "+852 9168 8252"
