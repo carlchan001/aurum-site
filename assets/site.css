@@ -155,7 +155,22 @@ blockquote { font-family: var(--sans); font-weight: 700; font-size: 1.15rem; lin
 .contact-list a { display: flex; gap: 18px; align-items: center; padding: 16px 0; text-decoration: none; }
 .contact-list a:hover strong { text-decoration: underline; }
 .contact-list strong { font-weight: 700; color: var(--sage); }
-.prose h2 { font-size: 1.2rem; margin-top: 1.6em; }
+.prose h2 { font-size: 1.25rem; margin-top: 1.8em; }
+.prose ul { padding-left: 1.2em; margin: 0 0 1.2em; }
+.prose li { margin-bottom: .5em; }
+.prose a { color: var(--sage); }
+.byline { font-size: .9rem; color: var(--sage); margin-bottom: 2.4em; }
+.note { font-size: .85rem; font-style: italic; }
+.disclaimer { font-size: .8rem; border-top: 1px solid var(--sage-light); padding-top: 1.2em; margin-top: 2.4em; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.4em; }
+.prose table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.prose th, .prose td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--sage-light); }
+.prose thead th { background: var(--sage-light); font-weight: 700; }
+.article-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 28px; margin-top: 2.4em; }
+.article-card { display: block; background: var(--sage-light); padding: 36px 32px; border-radius: 6px; text-decoration: none; transition: opacity .2s; }
+.article-card:hover { opacity: .85; }
+.article-card h2 { font-size: 1.2rem; }
+.article-card .link-arrow { color: var(--sage); }
 
 /* footer: light sage, as on the original */
 .site-footer { background: var(--sage-light); color: var(--ink); padding: 56px 0 24px; font-size: .88rem; }

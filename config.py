@@ -31,8 +31,8 @@ REDIRECTS = {
     "home-1-1": "/zh/",
     "founder-1": "/founder/",
     "contact-1": "/contact/",
-    "aurum-insight": "/",
-    "aurum-insight/the-power-of-compounding-for-couples-in-their-30s": "/",
-    "aurum-insight/wealth-is-built-on-structure-not-luck": "/",
-    "aurum-insight/how-much-life-insurance-do-you-actually-need": "/",
+    "aurum-insight": "/insights/",
+    "aurum-insight/the-power-of-compounding-for-couples-in-their-30s": "/insights/",
+    "aurum-insight/wealth-is-built-on-structure-not-luck": "/insights/",
+    "aurum-insight/how-much-life-insurance-do-you-actually-need": "/insights/",
 }

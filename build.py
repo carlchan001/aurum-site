@@ -14,6 +14,7 @@ from urllib.parse import quote, urlparse
 
 import config as C
 from content import EN, ZH, SERVICES_IMG
+from articles import ARTICLES, UI as AUI
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
@@ -21,7 +22,9 @@ LANGS = {"en": EN, "zh": ZH}
 # Set by CI when served from a subfolder (e.g. username.github.io/aurum-site); empty on the real domain.
 BASE = os.environ.get("BASE_PATH", "").rstrip("/")
 PAGES = ["home", "founder", "contact", "privacy"]
-SLUG = {"home": "", "founder": "founder/", "contact": "contact/", "privacy": "privacy/"}
+SLUG = {"home": "", "founder": "founder/", "contact": "contact/", "privacy": "privacy/", "insights": "insights/"}
+ARTICLE = {"insights/" + a["slug"]: a for a in ARTICLES}   # route -> article
+ROUTES = PAGES + ["insights"] + list(ARTICLE)
 
 
 def e(s):
@@ -29,7 +32,17 @@ def e(s):
 
 
 def path(lang, page):
-    return ("/" if lang == "en" else "/zh/") + SLUG[page]
+    return ("/" if lang == "en" else "/zh/") + SLUG.get(page, page + "/")
+
+
+def meta(lang, page):
+    """Title/description for any route: site pages, the insights index, or an article."""
+    if page in ARTICLE:
+        return ARTICLE[page][lang]
+    if page == "insights":
+        u = AUI[lang]
+        return {"title": u["index_title"], "desc": u["index_desc"]}
+    return LANGS[lang][page]
 
 
 def url(lang, page):
@@ -74,7 +87,7 @@ def ext(href):
 # ---------- shared chrome ----------
 
 def head(t, lang, page, ld=None):
-    p = t[page]
+    p = meta(lang, page)
     alts = "".join(
         f'<link rel="alternate" hreflang="{LANGS[l]["html_lang"]}" href="{url(l, page)}">' for l in LANGS
     ) + f'<link rel="alternate" hreflang="x-default" href="{url("en", page)}">'
@@ -89,7 +102,7 @@ def head(t, lang, page, ld=None):
 <meta name="description" content="{e(p['desc'])}">
 <link rel="canonical" href="{url(lang, page)}">
 {alts}
-<meta property="og:type" content="website">
+<meta property="og:type" content="{'article' if page in ARTICLE else 'website'}">
 <meta property="og:site_name" content="{e(C.BRAND_TITLE)}">
 <meta property="og:url" content="{url(lang, page)}">
 <meta property="og:title" content="{e(p['title'])}">
@@ -108,16 +121,17 @@ def head(t, lang, page, ld=None):
 <link rel="stylesheet" href="/assets/site.css">
 {ld_json}
 </head>
-<body class="lang-{lang} page-{page}">
+<body class="lang-{lang} page-{page.split('/')[0]}">
 <a class="skip" href="#main">{'Skip to content' if lang == 'en' else '跳至內容'}</a>"""
 
 
 def header(t, lang, page):
     n = t["nav"]
     other = "zh" if lang == "en" else "en"
+    labels = {**n, "insights": AUI[lang]["nav"]}
     links = "".join(
-        f'<a href="{path(lang, pg)}"{" aria-current=page" if pg == page else ""}>{n[pg]}</a>'
-        for pg in ("home", "founder", "contact")
+        f'<a href="{path(lang, pg)}"{" aria-current=page" if page == pg or page.startswith(pg + "/") else ""}>{labels[pg]}</a>'
+        for pg in ("home", "founder", "insights", "contact")
     )
     return f"""
 <header class="site-header{' over-hero' if page == 'home' else ''}">
@@ -313,6 +327,7 @@ def page_home(t, lang):
       <p class="kicker">{e(h['guide_kicker'])}</p>
       <h2>{e(h['guide_h'])}</h2>
       <p>{e(h['guide_body'])}</p>
+      <p><a class="link-arrow" href="{path(lang, 'insights/' + ARTICLES[0]['slug'])}">{e(AUI[lang]['read'])}: {e(ARTICLES[0][lang]['title'])} →</a></p>
     </div>
     <div class="form-card">
       <h3>{e(h['guide_form_h'])}</h3>
@@ -402,13 +417,82 @@ def page_privacy(t, lang):
 </section>"""
 
 
+def blocks(body):
+    out = []
+    for kind, val in body:
+        if kind == "ul":
+            out.append("<ul>" + "".join(f"<li>{e(i)}</li>" for i in val) + "</ul>")
+        elif kind == "table":
+            head_row, *rows = val
+            th = "".join(f"<th>{e(c)}</th>" for c in head_row)
+            tr = "".join("<tr>" + "".join(f"<td>{e(c)}</td>" for c in r) + "</tr>" for r in rows)
+            out.append(f'<div class="table-wrap"><table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>')
+        elif kind == "note":
+            out.append(f'<p class="note">{e(val)}</p>')
+        else:
+            out.append(f"<{kind}>{e(val)}</{kind}>")
+    return "".join(out)
+
+
+def page_insights(t, lang):
+    u = AUI[lang]
+    cards = "".join(
+        f'<a class="article-card" href="{path(lang, "insights/" + a["slug"])}"><h2>{e(a[lang]["title"])}</h2>'
+        f'<p>{e(a[lang]["summary"])}</p><span class="link-arrow">{e(u["read"])} →</span></a>'
+        for a in ARTICLES
+    )
+    return f"""
+<section class="band cream page-top">
+  <div class="wrap">
+    <h1>{e(u['index_h1'])}</h1>
+    <p class="sub">{e(u['index_sub'])}</p>
+    <div class="article-list">{cards}</div>
+  </div>
+</section>"""
+
+
+def page_article(a):
+    def render(t, lang):
+        u, art = AUI[lang], a[lang]
+        return f"""
+<article class="band cream page-top">
+  <div class="wrap narrow prose">
+    <p class="kicker"><a href="{path(lang, 'insights')}">{e(u['back'])}</a></p>
+    <h1>{e(art['title'])}</h1>
+    <p class="byline">{e(u['by'])} <a href="{path(lang, 'founder')}">{e(C.FOUNDER)}</a> · <time datetime="{a['date']}">{a['date']}</time></p>
+    {blocks(art['body'])}
+    <p class="disclaimer">{e(u['disclaimer'])}</p>
+    {cta_buttons(t, t['home']['wa_text'])}
+  </div>
+</article>"""
+    return render
+
+
+def article_ld(a):
+    def ld(lang):
+        return {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": a[lang]["title"],
+            "description": a[lang]["desc"],
+            "datePublished": a["date"],
+            "inLanguage": LANGS[lang]["html_lang"],
+            "author": {"@type": "Person", "@id": C.SITE_URL + "/#carl", "name": C.FOUNDER, "url": url(lang, "founder")},
+            "publisher": {"@id": C.SITE_URL + "/#org"},
+            "image": C.SITE_URL + "/assets/og-image.jpg",
+            "mainEntityOfPage": url(lang, "insights/" + a["slug"]),
+        }
+    return ld
+
+
 RENDER = {"home": page_home, "founder": page_founder, "contact": page_contact, "privacy": page_privacy}
-LD = {"home": org_ld, "founder": person_ld}
+RENDER.update({"insights": page_insights, **{r: page_article(a) for r, a in ARTICLE.items()}})
+LD = {"home": org_ld, "founder": person_ld, **{r: article_ld(a) for r, a in ARTICLE.items()}}
 
 
 def sitemap():
     rows = []
-    for page in PAGES:
+    for page in ROUTES:
         alts = "".join(
             f'<xhtml:link rel="alternate" hreflang="{LANGS[l]["html_lang"]}" href="{url(l, page)}"/>' for l in LANGS
         )
@@ -441,7 +525,7 @@ def build():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "assets", OUT / "assets")
     for lang, t in LANGS.items():
-        for page in PAGES:
+        for page in ROUTES:
             ld = LD.get(page)
             doc = head(t, lang, page, ld(lang) if ld else None) + header(t, lang, page) + RENDER[page](t, lang) + footer(t, lang)
             dest = OUT / path(lang, page).lstrip("/") / "index.html"
@@ -460,7 +544,7 @@ def build():
         for dest in (OUT / f"{old}.html", OUT / old / "index.html"):
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(redirect_page(new), encoding="utf-8")
-    print(f"Built {len(LANGS) * len(PAGES)} pages into {OUT}")
+    print(f"Built {len(LANGS) * len(ROUTES)} pages into {OUT}")
 
 
 if __name__ == "__main__":
